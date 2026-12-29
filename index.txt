@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Durak 707</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100vh;height:var(--tg-viewport-stable-height,100vh);display:flex;flex-direction:column;overflow:hidden;color:#fff;font:14px system-ui,sans-serif;background:radial-gradient(circle at 50% 42%,#1f8a55,#0d4a30 60%,#06251a)}
+#players{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:10px}
+.pl{width:76px;text-align:center;font-size:12px}
+.ava{width:46px;height:46px;margin:0 auto 4px;border-radius:50%;background:#0007;border:3px solid #ffffff30;display:grid;place-items:center;font:700 19px Georgia,serif}
+.att .ava{border-color:#ffc23d;box-shadow:0 0 14px #ffc23d}
+.def .ava{border-color:#56d6ff;box-shadow:0 0 14px #56d6ff}
+.off{opacity:.4}
+.nm{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cnt{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:9px;background:#9b1c31}
+#deck{display:flex;align-items:center;gap:8px;padding:0 14px;min-height:52px}
+.back{width:34px;height:50px;border-radius:6px;border:2px solid #fff;background:repeating-linear-gradient(45deg,#9b1c31 0 5px,#c23b50 5px 10px);box-shadow:3px 3px 0 #6d1323}
+#info{text-align:center;margin:8px 12px;font-weight:600}
+#table{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center}
+.card{position:relative;flex:none;width:62px;height:92px;padding:0;border:0;border-radius:9px;background:linear-gradient(160deg,#fff,#ecebe6);color:#161a22;box-shadow:0 4px 10px #0008;font-family:Georgia,serif;animation:in .25s}
+.card.red{color:#d0112b}
+.card b{position:absolute;top:4px;left:6px;font-size:16px;line-height:1.05;text-align:center}
+.card i{font-style:normal;font-size:36px;position:absolute;right:6px;bottom:8px}
+.card.trump{outline:2px solid #ffc23d}
+.mini{width:36px;height:52px}.mini b{font-size:13px;left:4px}.mini i{font-size:18px;right:4px;bottom:3px}
+@keyframes in{from{transform:translateY(20px) scale(.9);opacity:0}}
+.pair{position:relative;width:82px;height:118px}.pair .card{position:absolute}.pair .card+.card{left:19px;top:24px;transform:rotate(9deg)}
+#actions{display:flex;justify-content:center;gap:10px;min-height:54px;padding:4px}
+.btn{padding:0 24px;height:46px;border:0;border-radius:23px;background:linear-gradient(#ffd35a,#f59f00);color:#3a2300;font-weight:800;font-size:15px;box-shadow:0 4px 0 #9a6200}
+.btn:active{transform:translateY(3px);box-shadow:none}
+#hand{display:flex;overflow-x:auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#0005;min-height:122px}
+#hand .card{margin-right:-12px}#hand .card:first-child{margin-left:auto}#hand .card:last-child{margin-right:auto}
+
+body{background:radial-gradient(circle at 50% 45%,#6b0f1c,#1d0509 55%,#050102)}
+#players{gap:16px}.ava{width:54px;height:54px;background:linear-gradient(145deg,#3a3a40,#09090b);border-color:#d9b25c80;color:#f4d58d;font-size:22px}
+.cnt{background:#d9b25c;color:#1d0509;font-weight:800}
+#table{margin:6px 10px;border-radius:50%/38%;border:7px solid #2a1709;outline:2px solid #d9b25c;background:radial-gradient(ellipse,#b3152b,#5a0712 75%);box-shadow:inset 0 0 40px #000b,0 10px 30px #000;position:relative}
+#table:empty::after{content:attr(data-s);font-size:130px;color:#ffffff14}
+.card{width:68px;height:100px;background:linear-gradient(150deg,#fff,#e9e4da);border:1px solid #b9a98a}
+.card.red{color:#c70f27}.card i{inset:0;right:0;bottom:0;display:grid;place-items:center;font-size:40px;padding-top:8px}
+.card.face i{inset:22px 9px 9px 20px;padding:0;border:2px solid #d9b25c;border-radius:6px;font-size:30px;background:linear-gradient(160deg,#2b0a10,#8d1425);color:#f4d58d;line-height:1}
+.card.trump{outline:2px solid #ffcf4d;box-shadow:0 0 12px #ffb300aa}
+.card.mini{width:36px;height:52px}.mini i{font-size:18px;padding:0;inset:auto 4px 3px auto}
+.back{background:repeating-linear-gradient(45deg,#111 0 5px,#8d1425 5px 10px);border-color:#d9b25c}
+.pair{width:88px;height:128px}
+#info{color:#f4d58d;letter-spacing:.5px}
+.btn{background:linear-gradient(#f7df9a,#c8962f);box-shadow:0 4px 0 #6e4f12,0 0 18px #ffb30055}
+#hand{min-height:142px;padding-top:20px;background:linear-gradient(#0000,#000c)}
+#hand .card{margin-right:-18px;transform-origin:50% 140%}
+</style></head><body>
+<div id="players"></div>
+<div id="deck"></div>
+<div id="info">Ulanmoqda…</div>
+<div id="table"></div>
+<div id="actions"></div>
+<div id="hand"></div>
+<script>
+const tg = Telegram.WebApp; tg.ready(); tg.expand();
+const $ = id => document.getElementById(id);
+const room = tg.initDataUnsafe.start_param;
+const R = ['6','7','8','9','10','J','Q','K','A'], S = ['♠','♥','♣','♦'];
+let ws, stop = false;
+const send = m => ws.readyState === 1 && ws.send(JSON.stringify(m));
+const buzz = () => tg.HapticFeedback?.impactOccurred('light');
+function el(tag, cls, text, click) {
+  const e = document.createElement(tag); e.className = cls || ''; e.textContent = text || '';
+  if (click) e.onclick = () => { buzz(); click(); };
+  return e;
+}
+function card(c, trump, click, extra = '') {
+  const r = c.slice(0, -1), s = c.slice(-1);
+  const e = el('button', 'card ' + extra + (/[♥♦]/.test(s) ? ' red' : '') + (s === trump ? ' trump' : ''), '', click);
+  const b = el('b', '', r); b.append(document.createElement('br'), s);
+  const face = !extra && 'JQK'.includes(r);
+  if (face) e.classList.add('face');
+  e.append(b, el('i', '', face ? { J: '♞', Q: '♛', K: '♚' }[r] : s));
+  return e;
+}
+function invite() {
+  const link = 'https://t.me/Durak707_bot/durak?startapp=' + encodeURIComponent(room);
+  tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('🃏 Durak o‘ynaymiz!'));
+}
+let actx, muted = false, prev;
+document.addEventListener('pointerdown', () => { actx ||= new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); });
+function tone(f, at = 0, d = 0.12, type = 'triangle') {
+  if (!actx || muted) return;
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at;
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d);
+}
+function sounds(s) {
+  const n = x => x.table.flat().filter(Boolean).length, p = prev; prev = s;
+  if (!p) return;
+  if (s.state === 'end' && p.state === 'play') return (s.loser === s.players[s.me].name ? [392, 330, 262, 196] : [523, 659, 784, 1047]).forEach((f, i) => tone(f, i * 0.16, 0.25));
+  if (s.state === 'play' && p.state !== 'play') return [0, 1, 2, 3, 4, 5].forEach(i => tone(220 + i * 40, i * 0.07, 0.05, 'square'));
+  if (n(s) > n(p)) { tone(180, 0, 0.07, 'square'); tone(90, 0.02, 0.1); }
+  if (n(p) && !n(s)) [500, 380, 280].forEach((f, i) => tone(f, i * 0.05, 0.08, 'sine'));
+  if (s.state === 'play' && (s.att !== p.att || s.def !== p.def) && (s.me === s.att || s.me === s.def)) { tone(880, 0.25); tone(1175, 0.37, 0.2); }
+}
+const mute = el('button', '', '🔊', () => { muted = !muted; mute.textContent = muted ? '🔇' : '🔊'; });
+mute.style.cssText = 'position:fixed;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:1px solid #d9b25c;background:#0008;font-size:18px';
+document.body.append(mute);
+function render(s) {
+  if (s.error) { stop = true; $('info').textContent = s.error; return; }
+  sounds(s);
+  const play = s.state === 'play', trump = s.trump?.slice(-1);
+  $('players').replaceChildren(...s.players.map((p, i) => {
+    const d = el('div', 'pl' + (play && i === s.att ? ' att' : '') + (play && i === s.def ? ' def' : '') + (p.online ? '' : ' off'));
+    d.append(el('div', 'ava', [...p.name][0]?.toUpperCase()), el('div', 'nm', i === s.me ? 'Siz' : p.name));
+    if (play) d.append(el('span', 'cnt', p.count + ' 🂠'));
+    return d;
+  }));
+  $('deck').replaceChildren(...(play ? [...(s.deck ? [el('div', 'back')] : []), el('b', '', s.deck || ''), card(s.trump, trump, null, 'mini'), el('span', '', 'Kozir ' + trump)] : []));
+  $('info').textContent = s.state === 'lobby' ? (s.players.length < 2 ? 'Do‘stlaringizni chaqiring (2–6 kishi)' : 'Tayyormisiz?')
+    : s.state === 'end' ? (s.loser ? '🤡 ' + s.loser + ' durak bo‘ldi!' : '🤝 Durang!')
+    : s.me === s.def ? '🛡 Himoyalaning' : s.me === s.att && !s.table.length ? '⚔️ Sizning yurishingiz' : s.table.length ? 'Karta qo‘shishingiz mumkin' : 'Kuting…';
+  $('table').replaceChildren(...s.table.map(pair => {
+    const d = el('div', 'pair'); d.append(...pair.filter(Boolean).map(c => card(c, trump))); return d;
+  }));
+  const a = [];
+  if (s.state === 'lobby') a.push(el('button', 'btn', '👥 Chaqirish', invite));
+  if (!play && s.players.length > 1) a.push(el('button', 'btn', s.state === 'end' ? 'Yana o‘ynash' : '▶ Boshlash', () => send({ type: 'start' })));
+  if (play && s.table.length) {
+    if (s.me === s.def) a.push(el('button', 'btn', 'Olaman', () => send({ type: 'take' })));
+    else if (s.table.every(x => x[1])) a.push(el('button', 'btn', 'Bito ✓', () => send({ type: 'pass' })));
+  }
+  $('actions').replaceChildren(...a);
+  $('table').dataset.s = trump || '♠';
+  const w = c => (c.slice(-1) === trump ? 100 : S.indexOf(c.slice(-1)) * 10) + R.indexOf(c.slice(0, -1));
+  $('hand').style.display = play ? 'flex' : 'none';
+  const fan = () => [...$('hand').children].forEach((c, i, all) => c.style.transform = `rotate(${(i - (all.length - 1) / 2) * Math.min(5, 30 / all.length)}deg)`);
+  $('hand').replaceChildren(...(play ? [...s.hand].sort((x, y) => w(x) - w(y)) : []).map(c => card(c, trump, () => send({ type: 'card', card: c }))));
+  fan();
+}
+function connect() {
+  ws = new WebSocket(location.origin.replace(/^http/, 'ws'));
+  ws.onopen = () => send({ type: 'join', initData: tg.initData, room });
+  ws.onmessage = e => render(JSON.parse(e.data));
+  ws.onclose = () => { if (!stop) { $('info').textContent = 'Qayta ulanmoqda…'; setTimeout(connect, 2000); } };
+}
+connect();
+</script></body></html>
